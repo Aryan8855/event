@@ -19,7 +19,7 @@ export default function AdminPanel() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState("upload");
 
-  // 🔐 CHECK AUTH
+  // 🔐 AUTH CHECK
   useEffect(() => {
     const token = localStorage.getItem("token");
     if (!token) {
@@ -29,14 +29,16 @@ export default function AdminPanel() {
 
   const getToken = () => localStorage.getItem("token");
 
+  // 🔥 FETCH EVENTS
   const fetchEvents = async () => {
-    const res = await fetch("http://localhost:5000/api/events");
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/events`);
     const data = await res.json();
     setEvents(data);
   };
 
+  // 🔥 FETCH QUERIES
   const fetchQueries = async () => {
-    const res = await fetch("http://localhost:5000/api/query");
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/query`);
     const data = await res.json();
     setQueries(data);
   };
@@ -53,7 +55,7 @@ export default function AdminPanel() {
   const handleUpload = async () => {
     const token = getToken();
 
-    await fetch("http://localhost:5000/api/events", {
+    await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/events`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -79,20 +81,23 @@ export default function AdminPanel() {
 
     const token = getToken();
 
-    await fetch(`http://localhost:5000/api/events/${selectedId}`, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({
-        title,
-        image,
-        formLink,
-        department,
-        hours,
-      }),
-    });
+    await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/api/events/${selectedId}`,
+      {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          title,
+          image,
+          formLink,
+          department,
+          hours,
+        }),
+      }
+    );
 
     alert("Event Updated!");
     resetForm();
@@ -103,7 +108,7 @@ export default function AdminPanel() {
   const handleDelete = async (id: string) => {
     const token = getToken();
 
-    await fetch(`http://localhost:5000/api/events/${id}`, {
+    await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/events/${id}`, {
       method: "DELETE",
       headers: {
         Authorization: `Bearer ${token}`,
@@ -134,7 +139,7 @@ export default function AdminPanel() {
 
   // 🔥 MARK QUERY COMPLETE
   const markComplete = async (id: string) => {
-    await fetch(`http://localhost:5000/api/query/${id}`, {
+    await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/query/${id}`, {
       method: "PUT",
     });
     fetchQueries();
@@ -267,11 +272,10 @@ export default function AdminPanel() {
         </div>
       )}
 
-      {/* 🔥 UPDATED QUERY TAB */}
+      {/* QUERY TAB */}
       {activeTab === "query" && (
         <div className="max-w-4xl mx-auto">
 
-          {/* Pending */}
           <h2 className="text-xl mb-4">Pending Queries</h2>
 
           {pending.map((q) => (
@@ -296,7 +300,6 @@ export default function AdminPanel() {
             </div>
           ))}
 
-          {/* Completed */}
           <h2 className="text-xl mt-10 mb-4">Completed Queries</h2>
 
           {completed.map((q) => (

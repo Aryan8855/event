@@ -13,7 +13,7 @@ export default function AnnouncementPage() {
 
   // 🔥 FETCH EVENTS
   useEffect(() => {
-    fetch("http://localhost:5000/api/events")
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/events`)
       .then((res) => res.json())
       .then((data) => setEvents(data));
   }, []);
