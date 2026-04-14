@@ -1,3 +1,5 @@
+require("dotenv").config();
+
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
@@ -8,21 +10,26 @@ const queryRoutes = require("./routes/queryRoutes");
 
 const app = express();
 
+// 🔥 MIDDLEWARE
 app.use(cors());
 app.use(express.json());
 
-// 🔥 MONGODB ATLAS CONNECTION
+// 🔥 MONGODB CONNECTION (USE ENV)
 mongoose
-  .connect("mongodb+srv://aryan:aryan123@cluster0.a7zypck.mongodb.net/eventsDB")
+  .connect(process.env.MONGO_URI)
   .then(() => console.log("✅ MongoDB Connected Successfully"))
   .catch((err) =>
     console.log("❌ MongoDB Connection Error:", err.message)
   );
 
+// 🔥 ROUTES
 app.use("/api/events", eventRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/query", queryRoutes);
 
-app.listen(5000, () => {
-  console.log("🚀 Server running on http://localhost:5000");
+// 🔥 PORT FIX (VERY IMPORTANT FOR RENDER)
+const PORT = process.env.PORT || 5000;
+
+app.listen(PORT, () => {
+  console.log(`🚀 Server running on port ${PORT}`);
 });
